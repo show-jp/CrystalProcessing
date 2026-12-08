@@ -12,8 +12,10 @@
     h2 { font-size: 18px; margin: 0 0 6px; border-bottom: 2px solid #99d6ff; padding-bottom: 6px; }
     .description { font-size: 13px; color: #666; margin: 0 0 14px; line-height: 1.5; }
     table { width: 100%; border-collapse: collapse; font-size: 15px; }
-    th, td { padding: 6px 5px; border-bottom: 1px solid #eee; white-space: nowrap; }
+    th, td { padding: 6px 4px; border-bottom: 1px solid #eee; white-space: nowrap; }
     input[type="number"] { width: 80px; padding: 6px; font-size: 16px; text-align: right; background: #d9f2ff; border: 1px solid #99d6ff; border-radius: 3px; }
+    
+    /* ポイント計算用 */
     .header-left { text-align: left; font-weight: normal; font-size: 12px; }
     .header-right { text-align: right; font-weight: normal; font-size: 12px; }
     .col-rank { text-align: left; width: 42px; }
@@ -25,14 +27,23 @@
     .total-row td { border-top: 2px solid #ccc; border-bottom: none; padding-top: 10px; font-weight: bold; font-size: 17px; }
     .total-label { text-align: right; padding-right: 10px; }
     .total-value { text-align: right; }
-    .label-col { text-align: right; padding-right: 10px; width: 155px; }
-    .val-col { text-align: right; width: 80px; }
-    .rem-row td { padding: 12px 5px; font-weight: bold; border-top: 1px solid #ccc; border-bottom: 2px solid #ccc; }
-    .ship-row td { padding: 7px 5px; }
-    .min-unit { text-align: left; width: 26px; }
-    .eq-col { text-align: center; width: 20px; }
-    .time-col { text-align: right; font-weight: bold; width: 90px; }
+
+    /* 採掘計算用（入力テーブル） */
+    .m-input-table { width: auto; margin-bottom: 6px; }
+    .m-input-table td { border-bottom: none; padding: 5px 8px 5px 0; }
+    .m-input-label { text-align: right; width: 150px; }
+
+    /* 採掘計算用（結果テーブル・左寄せ） */
+    .m-res-table td { padding: 7px 4px; }
+    .rem-row td { padding: 10px 4px; font-weight: bold; border-top: 1px solid #ccc; border-bottom: 2px solid #ccc; }
+    .ship-label { text-align: left; width: 72px; padding-left: 8px; }
+    .ship-val { text-align: right; width: 52px; }
+    .min-unit { text-align: left; width: 24px; }
+    .eq-col { text-align: center; width: 18px; }
+    .time-col { text-align: left; font-weight: bold; width: 92px; }
     .end-label { text-align: left; font-size: 13px; }
+
+    /* ボタン・注釈 */
     .footer-area { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 16px; gap: 8px; }
     .note-box { font-size: 13px; line-height: 1.6; }
     .note-box p { margin: 0; }
@@ -107,42 +118,46 @@
   <section class="tool-card">
     <h2>採掘終了時刻計算ツール</h2>
     <p class="description">採掘MAX回数と現在の採掘済み回数を入力すると、残回数と終了予定時刻を自動計算します。</p>
-    <table>
+    
+    <table class="m-input-table">
       <tbody>
         <tr>
-          <td colspan="2" class="label-col">採掘MAX回数</td>
-          <td class="val-col"><input type="number" id="maxCount" min="0" value="125" oninput="calcMining()"></td>
-          <td colspan="4"></td>
+          <td class="m-input-label">採掘MAX回数</td>
+          <td><input type="number" id="maxCount" min="0" value="125" oninput="calcMining()"></td>
         </tr>
         <tr>
-          <td colspan="2" class="label-col">現在の採掘済み回数</td>
-          <td class="val-col"><input type="number" id="curCount" min="0" placeholder="0" oninput="calcMining()"></td>
-          <td colspan="4"></td>
+          <td class="m-input-label">現在の採掘済み回数</td>
+          <td><input type="number" id="curCount" min="0" placeholder="0" oninput="calcMining()"></td>
         </tr>
+      </tbody>
+    </table>
+
+    <table class="m-res-table">
+      <tbody>
         <tr class="rem-row">
-          <td colspan="2" class="label-col">残回数</td>
-          <td class="val-col" id="remCount">125</td>
-          <td colspan="4"></td>
+          <td class="ship-label">残回数</td>
+          <td class="ship-val" id="remCount">125</td>
+          <td colspan="4">回</td>
         </tr>
-        <tr class="ship-row">
-          <td colspan="2" class="label-col">1隻 あと</td>
-          <td class="val-col" id="min1">0</td>
+        <tr>
+          <td class="ship-label">1隻 あと</td>
+          <td class="ship-val" id="min1">0</td>
           <td class="min-unit">分</td>
           <td class="eq-col">=</td>
           <td class="time-col" id="end1">--/-- --:--</td>
           <td class="end-label">頃に採掘終了</td>
         </tr>
-        <tr class="ship-row">
-          <td colspan="2" class="label-col">2隻 あと</td>
-          <td class="val-col" id="min2">0</td>
+        <tr>
+          <td class="ship-label">2隻 あと</td>
+          <td class="ship-val" id="min2">0</td>
           <td class="min-unit">分</td>
           <td class="eq-col">=</td>
           <td class="time-col" id="end2">--/-- --:--</td>
           <td class="end-label">頃に採掘終了</td>
         </tr>
-        <tr class="ship-row">
-          <td colspan="2" class="label-col">3隻 あと</td>
-          <td class="val-col" id="min3">0</td>
+        <tr>
+          <td class="ship-label">3隻 あと</td>
+          <td class="ship-val" id="min3">0</td>
           <td class="min-unit">分</td>
           <td class="eq-col">=</td>
           <td class="time-col" id="end3">--/-- --:--</td>
@@ -150,6 +165,7 @@
         </tr>
       </tbody>
     </table>
+
     <div class="footer-area">
       <button type="button" class="btn" onclick="calcMining()">現在時刻を更新</button>
       <button type="button" class="btn" onclick="resetMining()">採掘済み回数をクリア</button>
