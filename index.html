@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ポイント計算ツール</title>
+  <style>
+    body {
+      font-family: "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+      padding: 20px;
+      max-width: 460px;
+      margin: 0 auto;
+      color: #333;
+    }
+    /* タイトルと説明文 */
+    h1 {
+      font-size: 20px;
+      margin-bottom: 6px;
+      border-bottom: 2px solid #99d6ff;
+      padding-bottom: 6px;
+    }
+    .description {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16px;
+    }
+    th, td {
+      padding: 6px 6px;
+      border-bottom: 1px solid #eee;
+    }
+    .header-left {
+      text-align: left;
+      font-weight: normal;
+      font-size: 13px;
+    }
+    .header-right {
+      text-align: right;
+      font-weight: normal;
+      font-size: 13px;
+    }
+    /* 左端のランク名（初級〜超級） */
+    .col-rank {
+      text-align: left;
+      width: 45px;
+      white-space: nowrap;
+    }
+    /* 水色の入力欄 */
+    input[type="number"] {
+      width: 85px;
+      padding: 6px;
+      font-size: 16px;
+      text-align: right;
+      background-color: #d9f2ff;
+      border: 1px solid #99d6ff;
+      border-radius: 3px;
+    }
+    .col-input { text-align: right; width: 95px; }
+    .col-cross { text-align: center; width: 18px; }
+    .col-pt    { text-align: right; width: 28px; }
+    .col-eq    { text-align: left; width: 45px; }
+    .col-sub   { text-align: right; font-weight: normal; }
+
+    /* 合計行 */
+    .total-row td {
+      border-top: 2px solid #ccc;
+      border-bottom: none;
+      padding-top: 12px;
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .total-label {
+      text-align: right;
+      padding-right: 12px;
+    }
+    .total-value {
+      text-align: right;
+    }
+    /* 注釈とクリアボタンのエリア */
+    .footer-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+    }
+    .note {
+      font-size: 14px;
+      margin: 0;
+    }
+    .reset-btn {
+      padding: 8px 16px;
+      font-size: 14px;
+      background-color: #f4f4f4;
+      color: #333;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .reset-btn:hover {
+      background-color: #e6e6e6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- タイトル・説明文（必要に応じて書き換えてください） -->
+  <h1>ポイント計算ツール</h1>
+  <p class="description">各アイテムの所持個数を入力すると、小計と全体のpt合計が自動で計算されます。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th></th>
+        <th colspan="4" class="header-left">↓所持個数を入力してください</th>
+        <th class="header-right">小計</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-rank">初級</td>
+        <td class="col-input"><input type="number" id="qty1" min="0" placeholder="0" oninput="calc()"></td>
+        <td class="col-cross">×</td>
+        <td class="col-pt">1</td>
+        <td class="col-eq">pt =</td>
+        <td class="col-sub" id="sub1">0</td>
+      </tr>
+      <tr>
+        <td class="col-rank">中級</td>
+        <td class="col-input"><input type="number" id="qty10" min="0" placeholder="0" oninput="calc()"></td>
+        <td class="col-cross">×</td>
+        <td class="col-pt">10</td>
+        <td class="col-eq">pt =</td>
+        <td class="col-sub" id="sub10">0</td>
+      </tr>
+      <tr>
+        <td class="col-rank">上級</td>
+        <td class="col-input"><input type="number" id="qty20" min="0" placeholder="0" oninput="calc()"></td>
+        <td class="col-cross">×</td>
+        <td class="col-pt">20</td>
+        <td class="col-eq">pt =</td>
+        <td class="col-sub" id="sub20">0</td>
+      </tr>
+      <tr>
+        <td class="col-rank">超級</td>
+        <td class="col-input"><input type="number" id="qty50" min="0" placeholder="0" oninput="calc()"></td>
+        <td class="col-cross">×</td>
+        <td class="col-pt">50</td>
+        <td class="col-eq">pt =</td>
+        <td class="col-sub" id="sub50">0</td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="5" class="total-label">pt合計</td>
+        <td class="total-value" id="total">0</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer-area">
+    <p class="note">※特級は、0pt</p>
+    <button type="button" class="reset-btn" onclick="resetAll()">入力をクリア</button>
+  </div>
+
+  <script>
+    function calc() {
+      const q1 = Math.max(0, Number(document.getElementById('qty1').value) || 0);
+      const q10 = Math.max(0, Number(document.getElementById('qty10').value) || 0);
+      const q20 = Math.max(0, Number(document.getElementById('qty20').value) || 0);
+      const q50 = Math.max(0, Number(document.getElementById('qty50').value) || 0);
+
+      const s1 = q1 * 1;
+      const s10 = q10 * 10;
+      const s20 = q20 * 20;
+      const s50 = q50 * 50;
+      const total = s1 + s10 + s20 + s50;
+
+      document.getElementById('sub1').textContent = s1.toLocaleString();
+      document.getElementById('sub10').textContent = s10.toLocaleString();
+      document.getElementById('sub20').textContent = s20.toLocaleString();
+      document.getElementById('sub50').textContent = s50.toLocaleString();
+      document.getElementById('total').textContent = total.toLocaleString();
+    }
+
+    function resetAll() {
+      document.getElementById('qty1').value = '';
+      document.getElementById('qty10').value = '';
+      document.getElementById('qty20').value = '';
+      document.getElementById('qty50').value = '';
+      calc();
+    }
+  </script>
+
+</body>
+</html>
